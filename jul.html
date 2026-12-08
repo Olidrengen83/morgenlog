@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1f5c36" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Julemiddag</title>
+<style>
+:root{
+  --bg:#f7f3ec; --surface:#ffffff; --surface2:#efe9df; --text:#161616; --muted:#4a4a4a;
+  --line:#d6cec1; --accent:#1f5c36; --accent-ink:#ffffff; --accent-soft:#dcefe2;
+  --red:#a4161a; --red-soft:#fbe3e1; --gold:#8a5a00; --gold-soft:#fff1cc;
+  --now:#1f5c36; --next:#8a5a00; --done:#6b6b6b;
+  --o1:#0b4f8a; --o1-soft:#dbe9f7; --o2:#7a2e8f; --o2-soft:#f1e0f6;
+  --shadow:0 1px 3px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1512; --surface:#18201b; --surface2:#222c26; --text:#f3f3f0; --muted:#c3cbc5;
+    --line:#35423a; --accent:#6fd394; --accent-ink:#0b1a10; --accent-soft:#1f3a29;
+    --red:#ff8f87; --red-soft:#3b1a1a; --gold:#ffcf66; --gold-soft:#3a2f12;
+    --now:#6fd394; --next:#ffcf66; --done:#9aa39d;
+    --o1:#9cc9ff; --o1-soft:#16324d; --o2:#e2a8f5; --o2-soft:#3a1f45;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;background:var(--accent);color:var(--accent-ink);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme: dark){header.top{background:#16261c;color:var(--text);border-bottom:1px solid var(--line)}}
+header.top h1{font-size:1.25rem;margin:0;flex:1}
+#wakeBtn{border:2px solid currentColor;background:transparent;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600;min-height:40px}
+#wakeBtn[aria-pressed="true"]{background:var(--accent-ink);color:var(--accent)}
+@media (prefers-color-scheme: dark){#wakeBtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}}
+main{max-width:720px;margin:0 auto;padding:12px 12px 24px}
+.panel[hidden]{display:none}
+h2{font-size:1.35rem;margin:18px 4px 8px}
+h3{font-size:1.1rem;margin:16px 4px 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.warn{background:var(--gold-soft);border:1px solid var(--gold);color:var(--text);border-radius:12px;padding:10px 12px;margin:10px 0}
+
+/* Nu og næste */
+.nownext{border:3px solid var(--now);border-radius:16px;background:var(--surface);overflow:hidden;margin:6px 0 12px;box-shadow:var(--shadow)}
+.nn-clock{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--accent-soft);font-weight:600;font-size:.95rem}
+.nn-sim{background:var(--gold);color:#fff;border-radius:999px;padding:2px 10px;font-size:.8rem}
+@media (prefers-color-scheme: dark){.nn-sim{color:#1a1400}}
+.nn-block{padding:12px 14px}
+.nn-block+.nn-block{border-top:2px dashed var(--line)}
+.nn-label{display:inline-block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;padding:3px 10px;border-radius:999px}
+.nn-now .nn-label{background:var(--now);color:var(--bg)}
+.nn-next .nn-label{background:var(--next);color:var(--bg)}
+.nn-time{font-size:1.6rem;font-weight:800;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nn-text{font-size:1.15rem;font-weight:600}
+.nn-in{font-weight:700;color:var(--next);font-size:1rem}
+.nn-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{border-color:var(--red);background:transparent;color:var(--red);width:100%}
+.btn.done{background:var(--accent-soft);color:var(--text);border-color:var(--accent-soft)}
+.critical-strip{background:var(--red);color:var(--bg);font-weight:800;padding:10px 14px;font-size:1rem}
+.late{margin:0 14px 12px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-weight:600;width:calc(100% - 28px);text-align:left;cursor:pointer;min-height:48px}
+
+details.sim{margin:0 0 12px}
+details.sim summary,details.rec summary,details.menu summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details.sim summary{padding:10px 4px;color:var(--muted);font-weight:600;min-height:44px}
+details.sim summary::before{content:"▸ "}
+details.sim[open] summary::before{content:"▾ "}
+.sim-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 4px 8px}
+.sim-row input[type=time]{min-height:52px;font-size:1.2rem;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+
+/* Rækker med afkrydsning */
+.row{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);margin:8px 0;cursor:pointer;min-height:60px;position:relative;-webkit-tap-highlight-color:transparent}
+.row.static{cursor:default}
+.row input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.box{flex:0 0 34px;width:34px;height:34px;border:3px solid var(--accent);border-radius:9px;margin-top:1px;display:grid;place-items:center;background:var(--surface)}
+.row input:checked + .box{background:var(--accent)}
+.row input:checked + .box::after{content:"";width:9px;height:17px;border:solid var(--accent-ink);border-width:0 4px 4px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.row input:focus-visible + .box{outline:3px solid var(--next);outline-offset:3px}
+.row.is-checked .body{color:var(--done)}
+.row.is-checked .txt,.row.is-checked .title{text-decoration:line-through;text-decoration-thickness:2px}
+.body{flex:1;min-width:0}
+.title{font-weight:700}
+.txt{margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.85rem;background:var(--surface2);border-radius:8px;padding:3px 8px;color:var(--text)}
+.chip b{font-weight:700}
+.dot{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;font-size:1.3rem}
+.static-note{color:var(--muted);font-style:italic}
+
+/* Tidslinje */
+.time{font-weight:800;font-size:1.15rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.badge{font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--gold-soft);color:var(--text);border:1px solid var(--gold)}
+.ovn{font-size:.8rem;font-weight:800;border-radius:6px;padding:2px 8px}
+.ovn.o1{background:var(--o1-soft);color:var(--o1)}
+.ovn.o2{background:var(--o2-soft);color:var(--o2)}
+.helper{font-size:.8rem;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--red-soft);color:var(--red)}
+.tl-item.prog .row{background:var(--gold-soft);border-color:var(--gold)}
+.tl-item.prog .row .txt-prog{font-weight:700;font-size:1.1rem}
+.tl-item.is-past .row{opacity:.78}
+.tl-item.is-now .row{border:3px solid var(--now);box-shadow:0 0 0 3px var(--accent-soft);opacity:1}
+.tl-item.is-next .row{border:3px dashed var(--next);opacity:1}
+.tag-now,.tag-next{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;text-transform:uppercase;letter-spacing:.05em}
+.tag-now{background:var(--now);color:var(--bg)}
+.tag-next{background:var(--next);color:var(--bg)}
+.critical{border:3px solid var(--red);border-radius:16px;padding:4px 10px 6px;margin:14px 0;background:var(--red-soft)}
+.critical-head{color:var(--red);font-weight:800;padding:8px 4px 0;font-size:1.05rem}
+.critical-note{padding:4px 4px 4px;font-weight:600}
+.ovens{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ovens div{border-radius:10px;padding:10px}
+.ovens .o1{background:var(--o1-soft)}
+.ovens .o2{background:var(--o2-soft)}
+.ovens b{display:block}
+.prog-list{margin:0;padding:0;list-style:none}
+.prog-list li{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.prog-list li:last-child{border-bottom:0}
+.prog-list .pt{font-weight:800;min-width:52px}
+
+/* Grupper */
+.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 4px 6px}
+.group-head h2{margin:0}
+.count{font-size:.9rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.today{font-size:.8rem;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.group.is-today>.group-head h2{color:var(--accent)}
+.sub{font-size:1rem;color:var(--muted);font-weight:700;margin:14px 4px 2px;text-transform:uppercase;letter-spacing:.05em}
+.linkbtn{background:transparent;border:2px solid var(--accent);color:var(--accent);border-radius:8px;padding:4px 10px;font-size:.85rem;font-weight:700;min-height:36px;cursor:pointer}
+.scaled{font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--accent-soft);color:var(--text);margin-left:6px;vertical-align:middle}
+.orig{font-size:.85rem;color:var(--muted)}
+
+/* Personer */
+.persons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.persons label{font-weight:700;flex:1 1 100%}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:56px;height:56px;border-radius:12px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-size:1.8rem;font-weight:800;cursor:pointer}
+.stepper input{width:84px;height:56px;text-align:center;font-size:1.5rem;font-weight:800;border-radius:12px;border:2px solid var(--line);background:var(--surface)}
+
+/* Opskrifter */
+details.rec,details.menu{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:10px 0;box-shadow:var(--shadow)}
+details.rec summary,details.menu summary{padding:16px;font-weight:800;font-size:1.15rem;display:flex;justify-content:space-between;align-items:center;min-height:60px}
+details.rec summary::after,details.menu summary::after{content:"+";font-size:1.6rem;color:var(--accent);font-weight:700}
+details[open].rec summary::after,details[open].menu summary::after{content:"×"}
+.rec-body{padding:0 16px 16px}
+.rec-body ul,.rec-body ol{padding-left:1.3em;margin:8px 0}
+.rec-body li{margin:6px 0}
+.rec-body h4{margin:14px 0 4px;font-size:1rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tip{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+
+/* Bundmenu */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:transparent;min-height:70px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer}
+nav.tabs button .ico{font-size:1.5rem;line-height:1}
+nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+.reset-wrap{max-width:720px;margin:0 auto;padding:8px 12px 20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎄 Julemiddag</h1>
+  <button id="wakeBtn" type="button" aria-pressed="false" hidden>Skærm tændt</button>
+</header>
+
+<main>
+  <div id="storeWarn" class="warn" hidden>Afkrydsninger kan ikke gemmes på denne telefon. De forsvinder, når siden lukkes.</div>
+
+  <section id="p-aften" class="panel" aria-labelledby="t-aften"></section>
+  <section id="p-forb" class="panel" aria-labelledby="t-forb" hidden></section>
+  <section id="p-ind" class="panel" aria-labelledby="t-ind" hidden></section>
+  <section id="p-ops" class="panel" aria-labelledby="t-ops" hidden></section>
+</main>
+
+<div class="reset-wrap">
+  <button id="resetBtn" class="btn danger" type="button">Nulstil alle afkrydsninger</button>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Faner">
+  <button id="t-aften" role="tab" data-tab="aften" aria-controls="p-aften"><span class="ico">🕯️</span>Juleaften</button>
+  <button id="t-forb" role="tab" data-tab="forb" aria-controls="p-forb"><span class="ico">📋</span>Forberedelse</button>
+  <button id="t-ind" role="tab" data-tab="ind" aria-controls="p-ind"><span class="ico">🛒</span>Indkøb</button>
+  <button id="t-ops" role="tab" data-tab="ops" aria-controls="p-ops"><span class="ico">📖</span>Opskrifter</button>
+</nav>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Lager ---------- */
+var KEY = "julemiddag.v1";
+var state = { checked: {}, persons: 10, tab: null };
+var storageOk = true;
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var o = JSON.parse(raw);
+    if (o && typeof o === "object") {
+      if (o.checked && typeof o.checked === "object") state.checked = o.checked;
+      if (typeof o.persons === "number" && o.persons >= 1 && o.persons <= 40) state.persons = Math.round(o.persons);
+      if (typeof o.tab === "string") state.tab = o.tab;
+    }
+  }
+  localStorage.setItem(KEY + ".test", "1");
+  localStorage.removeItem(KEY + ".test");
+} catch (e) { storageOk = false; }
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { storageOk = false; showStoreWarn(); }
+}
+function showStoreWarn(){ if (!storageOk) document.getElementById("storeWarn").hidden = false; }
+showStoreWarn();
+
+/* ---------- Hjælpere ---------- */
+function hm(s){ var p = s.split("."); return (+p[0]) * 60 + (+p[1]); }
+function fmtMin(m){ var h = Math.floor(m / 60), mm = m % 60; return h + "." + (mm < 10 ? "0" : "") + mm; }
+function num(x){ return String(x).replace(".", ","); }
+function ovnTags(list){ return (list || []).map(function(n){ return '<span class="ovn o' + n + '">Ovn ' + n + '</span>'; }).join(""); }
+function plural(n, one, many){ return n === 1 ? one : many; }
+
+/* ---------- Juleaften ---------- */
+var PROGRAM = [
+  ["13.00", "Gløgg og æbleskiver ved havepejsen i gården"],
+  ["15.00", "Canapé og konfekt"],
+  ["16.00", "Juletræ og gaver"],
+  ["18.00", "Julemiddag"],
+  ["19.30", "Risalamande"]
+];
+
+var EVE = [
+  { label: "Formiddag", text: "Fri, og der er tid til en tur." },
+  { t: "10.30", text: "Tag anden ud af køleskabet." },
+  { t: "11.30", text: "Anden kommer ind i ovn 2 ved 130 °C varmluft, på rist over en bradepande med lidt vand. Termometeret skal i låret, og alarmen skal stå på 80 °C.", ovne: [2] },
+  { t: "12.15", text: "Tag flæskestegen ud af køleskabet. Bland gløggekstrakten med most og varm den op uden at koge den. Ovn 1 på 200 °C.", ovne: [1] },
+  { t: "12.45", text: "Æbleskiverne kommer i ovn 1 i ca. 10 minutter. Bær gløgg, æbleskiver og mandler ud.", ovne: [1] },
+  { t: "13.00", prog: "Gløgg ved havepejsen" },
+  { t: "14.15", text: "Canapéer (45 min). Skær brie og pærer, saml de tre slags, og anret dem. Crostinierne med brie skal i ovn 1 i 3 til 4 minutter til sidst.", ovne: [1] },
+  { t: "15.00", prog: "Canapé og konfekt", text: "Kog vand i elkedlen." },
+  { t: "15.15", text: "Flæskestegen kommer i ovn 1 med sværen nedad i kogende vand, så kun sværen er dækket (5 min).", ovne: [1] },
+  { t: "15.20", text: "Ryd op efter canapéerne, og sæt opvaskemaskinen i gang." },
+  { t: "15.35", text: "Vend flæskestegen, skær sværen fri ned til kødet uden at skære i kødet, salt rigeligt, læg folie under den lave side hvis den hælder, og kom laurbær, peberkorn og nelliker i vandet. Den skal ind igen senest kl. 15.45 og have 1,5 time ved 200 °C varmluft.", ovne: [1] },
+  { t: "15.50", text: "Tjek anden. Hvis låret allerede er på 80 °C, så skru ovn 2 ned til 75 °C.", ovne: [2] },
+  { t: "16.00", prog: "Juletræ og gaver" },
+  { t: "17.00", text: "Sæt en stor gryde vand over til kartoflerne. Varm rødkålen ved svag varme. Varm sovsebunden." },
+  { t: "17.15", text: "Flæskestegen kommer ud og hviler uden at være dækket til. Hvis sværen ikke har poppet, skal ovn 1 på højeste varme, til den gør det. Sæt de hvide kartofler over (20 min). Ovn 2 på 225 °C.", ovne: [1, 2] },
+  { t: "17.20", text: "Hæld skyen fra flæskestegen og anden i fedtkanden, og kom skyen i sovsen. Jævn sovsen og smag den til med salt, peber, ribsgelé og fløde. Hjælperen laver de brune kartofler (20 min).", helper: true },
+  { t: "17.25", text: "Anden får 15 minutter ved 225 °C, så skindet bliver sprødt.", ovne: [2] },
+  { t: "17.40", text: "Anden kommer ud og hviler. Vend grønkålen med vinaigrette, appelsin og ribs. Hæld de hvide kartofler fra." },
+  { t: "17.45", text: "Skær flæskestegen ud, og derefter anden." },
+  { t: "18.00", prog: "Julemiddag", text: "Opvaskemaskinen kører med gryder og pander, mens I spiser." },
+  { t: "19.30", prog: "Risalamande" }
+];
+var CRIT_START = hm("17.15"), CRIT_END = hm("18.00");
+var CRIT_NOTE = "Kl. 17.15 til 18.00 er den kritiske periode. Hvis der ikke er en hjælper, så regn med at sætte jer til bords ved 18.15.";
+EVE.forEach(function(e, i){
+  e.idx = i;
+  if (e.t) { e.m = hm(e.t); }
+  e.checkable = !!(e.t && e.text);
+  if (e.checkable) e.id = "j" + e.t.replace(".", "");
+});
+var TIMED = EVE.filter(function(e){ return e.t; });
+
+/* ---------- Forberedelse ---------- */
+var PREP = [
+  { key: "f1", title: "Lav når du kan", sub: "14. til 21. december", from: 14, to: 21, items: [
+    { id: "f_rodkal", text: "Rødkål", tid: "30 min + 2 timers simren", hold: "5 til 7 dage på køl, kan fryses", when: "18. til 20.", rec: "rodkal" },
+    { id: "f_ekstrakt", text: "Gløggekstrakt", tid: "20 min + 45 min nedkogning", hold: "1 til 2 uger på køl", when: "18. til 20.", rec: "glogg" },
+    { id: "f_mandler", text: "Brændte mandler (2 portioner af 200 g)", tid: "45 min inkl. oprydning", hold: "1 uge i lufttæt dåse", when: "18. til 20.", rec: "mandler" },
+    { id: "f_vinaigrette", text: "Vinaigrette", tid: "10 min", hold: "1 uge på køl", when: "20. til 21.", rec: "gronkal" },
+    { id: "f_indkob21", text: "Indkøb af asier, gelé, tyttebær, æbleskiver og frosne ribs", when: "21." }
+  ], note: "Hvis konfekten er hjemmelavet, laves den også her. Konfekt med marcipan og nougat holder sig 1 til 2 uger." },
+  { key: "f2", title: "Tjek inden den 22.", from: 14, to: 21, items: [
+    { id: "f_batterier", text: "Batterier i begge stegetermometre" },
+    { id: "f_fedtkande", text: "En fedtkande" },
+    { id: "f_fade", text: "Fade og bradepander til to ovne" },
+    { id: "f_koleskab", text: "Plads i køleskabet" }
+  ] },
+  { key: "f3", title: "22. december", from: 22, to: 22, items: [
+    { id: "d22_morgen", label: "Morgen", text: "Fodr surdejen." },
+    { id: "d22_hent", label: "Eftermiddag", text: "Hent and og flæskesteg." },
+    { id: "d22_fond", label: "Eftermiddag", text: "Sæt fonden over med hals, indmad og vingespidser, og lad den simre i 3 timer.", rec: "fond" },
+    { id: "d22_dej", label: "Eftermiddag", text: "Bland dejen og stræk og fold den, mens fonden simrer." },
+    { id: "d22_si", label: "Aften", text: "Si fonden og stil den på køl." },
+    { id: "d22_form", label: "Aften", text: "Form brødet og stil det i køleskabet natten over." },
+    { id: "d22_ryd", label: "Aften", text: "Ryd op." }
+  ] },
+  { key: "f4", title: "23. december", from: 23, to: 23, items: [
+    { id: "d23_0800", label: "8.00", text: "Forvarm ovnen til brødet.", tid: "45 min" },
+    { id: "d23_0845", label: "8.45", text: "Bag brødet.", tid: "45 min" },
+    { id: "d23_0930", label: "9.30", text: "Brødet køler af i mindst en time." },
+    { id: "d23_1000", label: "10.00", text: "Kog de små kartofler i 12 minutter, lad dem køle af, og pil dem.", tid: "ca. 1 time", rec: "brune" },
+    { id: "d23_1000b", label: "10.00", text: "Hak valnødderne til canapéerne." },
+    { id: "d23_1100", label: "11.00", text: "Skær brødet ud og bag crostinierne i to omgange. Opbevar dem i en lufttæt dåse.", tid: "45 min", rec: "canape" },
+    { id: "d23_1200", label: "12.00", text: "Frokost og oprydning." },
+    { id: "d23_1300", label: "13.00", text: "Skræl de hvide kartofler og læg dem i koldt vand på køl.", tid: "30 min" },
+    { id: "d23_1330", label: "13.30", text: "Riv grønkålen fra stænglerne, vask og tør den, og læg den i en pose på køl.", tid: "30 min" },
+    { label: "14.00", text: "Fri, eller tid til ting der har trukket ud.", info: true },
+    { id: "d23_1930", label: "19.30", text: "Gnid anden med salt indvendig og udvendig, fyld den med æble, svesker og timian, og stil den utildækket på køl.", tid: "20 min", rec: "and" },
+    { id: "d23_2000", label: "20.00", text: "Lav sovsebunden af fonden.", tid: "30 min", rec: "fond" },
+    { id: "d23_2030", label: "20.30", text: "Dæk bord. Gør gløggkrus, kopper og fade klar. Tøm opvaskemaskinen." }
+  ] }
+];
+
+/* ---------- Indkøb ---------- */
+function fmtWeight(g){
+  if (g >= 1000) { var kg = Math.round(g / 100) / 10; return num(kg) + " kg"; }
+  return Math.round(g / 10) * 10 + " g";
+}
+function fmtKgItem(kgBase){ return function(f){ var g = kgBase * 1000 * f; if (g < 1000) return Math.round(g / 50) * 50 + " g"; return fmtWeight(g); }; }
+function cnt(base, f){ return Math.max(1, Math.ceil(base * f - 1e-9)); }
+
+var SHOP = [
+  { key: "s1", title: "Kan købes nu", cats: [
+    { name: "Kolonial", items: [
+      "1 kg sukker", "75 g muscovado eller mørk farin", "400 g mandler med skal",
+      "150 g rosiner og 100 g hakkede mandler (gløgg)", "50 g valnødder", "1 glas tranebærsyltetøj",
+      "1 lille glas honning", "2 dl solbærsaft", "Eddike 5 % og æblecidereddike", "Olivenolie og Dijonsennep",
+      "Maizena til sovsen", "Mel til 2 surdejsbrød", "Sort te" ] },
+    { name: "Krydderier", items: [
+      "3 kanelstænger og stødt kanel", "Nelliker, ca. 20 stk.", "Laurbærblade, ca. 15 stk.", "Sorte peberkorn",
+      "10 kardemommekapsler", "2 stjerneanis", "1 vaniljestang", "Groft salt og flagesalt" ] },
+    { name: "Købes færdigt", items: [
+      "Asier", "Ribsgelé", "Tyttebærsyltetøj", "Æbleskiver, ca. 40 stk., med flormelis og syltetøj",
+      "Konfekt, hvis den ikke er hjemmelavet", "Mørk rom, ca. 3 dl" ] },
+    { name: "Frost", items: [ "150 g frosne ribs" ] },
+    { name: "Andet", items: [ "Bagepapir, folie og køkkenrulle", "Batterier til stegetermometrene", "Fedtkande" ] }
+  ] },
+  { key: "s2", title: "Køb 17. til 18. december", from: 17, to: 18, cats: [
+    { name: null, items: [
+      "1 rødkålshoved, ca. 1,5 kg", "2,2 l uklaret, syrlig æblemost", "30 g frisk ingefær",
+      "2 økologiske appelsiner og 1 citron (gløgg)", "250 g smør" ] }
+  ] },
+  { key: "s3", title: "Køb 21. til 22. december", from: 21, to: 22, cats: [
+    { name: "Kød", items: [
+      { id: "s_and", base: "1 and på 3 til 3,5 kg med indmad og hals", fn: function(f, n){
+          var k = Math.max(1, Math.ceil(n / 12));
+          return k === 1 ? "1 and på 3 til 3,5 kg med indmad og hals" : k + " ænder på 3 til 3,5 kg med indmad og hals"; } },
+      { id: "s_flaesk", base: "2,5 kg flæskesteg med svær, 4 til 6 cm høj", fn: function(f){ return fmtKgItem(2.5)(f) + " flæskesteg med svær, 4 til 6 cm høj"; } }
+    ] },
+    { name: "Grønt", items: [
+      { id: "s_hvide", base: "1,5 kg hvide kartofler", fn: function(f){ return fmtKgItem(1.5)(f) + " hvide kartofler"; } },
+      { id: "s_smaa", base: "1,5 kg små, faste kartofler", fn: function(f){ return fmtKgItem(1.5)(f) + " små, faste kartofler"; } },
+      "400 til 500 g grønkål", "3 appelsiner (salat)", "4 æbler",
+      { id: "s_paerer", base: "2 pærer", fn: function(f){ var c = cnt(2, f); return c + " " + plural(c, "pære", "pærer"); } },
+      { id: "s_agurk", base: "1 agurk", fn: function(f){ var c = cnt(1, f); return c + " " + plural(c, "agurk", "agurker"); } },
+      "2 løg og 2 gulerødder (fond)", "1 citron", "Frisk timian", "2 rødløg (kun plan B)"
+    ] },
+    { name: "Køl", items: [
+      { id: "s_brie", base: "200 g brie", fn: function(f){ return fmtWeight(200 * f) + " brie"; } },
+      { id: "s_blaa", base: "150 g blåskimmelost", fn: function(f){ return fmtWeight(150 * f) + " blåskimmelost"; } },
+      { id: "s_flode", base: "200 g flødeost", fn: function(f){ return fmtWeight(200 * f) + " flødeost"; } },
+      { id: "s_skinke", base: "150 g skinke", fn: function(f){ return fmtWeight(150 * f) + " skinke"; } },
+      "2 dl piskefløde"
+    ] },
+    { name: "Tørvarer", items: [ "100 g svesker" ] }
+  ] }
+];
+// Giv faste id'er til alle varer
+SHOP.forEach(function(g){
+  g.cats.forEach(function(c){
+    c.items = c.items.map(function(it, i){
+      if (typeof it === "string") return { id: g.key + "_" + (c.name || "x").toLowerCase().replace(/[^a-zæøå]/g, "") + "_" + i, text: it };
+      return it;
+    });
+  });
+});
+
+/* ---------- Tid ---------- */
+var simMin = null; // simuleret klokkeslæt den 24.
+var fakeNow = null; // fra adresselinjen: ?nu=2026-12-24T15:40
+(function(){
+  try {
+    var q = new URLSearchParams(location.search);
+    var nu = q.get("nu"); if (nu) { var d = new Date(nu); if (!isNaN(d)) fakeNow = d; }
+    var tid = q.get("tid"); if (tid) { var mm = tid.match(/^(\d{1,2})[.:]?(\d{2})$/); if (mm) simMin = (+mm[1]) * 60 + (+mm[2]); }
+  } catch (e) {}
+})();
+function realNow(){ return fakeNow ? new Date(fakeNow.getTime()) : new Date(); }
+function timeInfo(){
+  var d = realNow();
+  if (simMin !== null) return { phase: "day", min: simMin, sim: true, d: d };
+  var mon = d.getMonth(), day = d.getDate();
+  if (mon === 11 && day === 24) return { phase: "day", min: d.getHours() * 60 + d.getMinutes(), d: d };
+  if (mon === 11 && day > 24) return { phase: "after", d: d };
+  var eve = new Date(d.getFullYear(), 11, 24);
+  var today = new Date(d.getFullYear(), mon, day);
+  return { phase: "before", days: Math.round((eve - today) / 864e5), d: d };
+}
+function decDay(){ var d = realNow(); return d.getMonth() === 11 ? d.getDate() : null; }
+
+/* ---------- Gengivelse: Juleaften ---------- */
+function rowHTML(id, inner, extraCls){
+  var checked = !!state.checked[id];
+  return '<label class="row' + (checked ? " is-checked" : "") + (extraCls ? " " + extraCls : "") + '" data-row="' + id + '">' +
+    '<input type="checkbox" data-id="' + id + '"' + (checked ? " checked" : "") + '><span class="box" aria-hidden="true"></span>' +
+    '<div class="body">' + inner + '</div></label>';
+}
+function staticRow(icon, inner){ return '<div class="row static"><span class="dot" aria-hidden="true">' + icon + '</span><div class="body">' + inner + '</div></div>'; }
+
+function eveItemHTML(e){
+  var head = '<div class="time">' + (e.t || e.label) +
+    (e.prog && e.text ? ' <span class="badge">' + e.prog + '</span>' : "") +
+    ovnTags(e.ovne) + (e.helper ? ' <span class="helper">Hjælper</span>' : "") +
+    '<span class="slot"></span></div>';
+  var html;
+  if (e.checkable) html = rowHTML(e.id, head + '<div class="txt">' + e.text + '</div>');
+  else if (e.prog) html = staticRow("⭐", head + '<div class="txt txt-prog">' + e.prog + '</div>');
+  else html = staticRow("🚶", head + '<div class="txt">' + e.text + '</div>');
+  return '<div class="tl-item' + (e.prog ? " prog" : "") + '" data-idx="' + e.idx + '">' + html + '</div>';
+}
+
+function renderAften(){
+  var h = '<div id="nownext"></div>';
+  h += '<details class="sim" id="simBox"><summary>Prøv et andet tidspunkt den 24.</summary>' +
+       '<div class="sim-row"><input type="time" id="simTime" step="300" aria-label="Tidspunkt"> ' +
+       '<button class="btn ghost" type="button" id="simReset">Brug telefonens ur</button></div>' +
+       '<div class="small muted" style="padding:0 4px">Bruges til at øve planen. Tiden gemmes ikke.</div></details>';
+  h += '<div class="card"><div class="ovens"><div class="o1"><b>Ovn 1</b>Flæskestegen, æbleskiver og brie</div><div class="o2"><b>Ovn 2</b>Anden</div></div></div>';
+  h += '<div class="group-head"><h2>Tidsplan 24. december</h2><span class="count" id="cnt-aften"></span></div>';
+  var inCrit = false;
+  EVE.forEach(function(e){
+    var crit = e.m >= CRIT_START && e.m < CRIT_END;
+    if (crit && !inCrit) { h += '<div class="critical" id="critBlock"><div class="critical-head">⚠️ Kritisk periode 17.15 til 18.00. Der skal være en hjælper.</div><div class="critical-note">' + CRIT_NOTE + '</div>'; inCrit = true; }
+    if (!crit && inCrit) { h += '</div>'; inCrit = false; }
+    h += eveItemHTML(e);
+  });
+  if (inCrit) h += '</div>';
+  h += '<div class="card"><h3 style="margin-top:0">Dagens program</h3><ul class="prog-list">' +
+    PROGRAM.map(function(p){ return '<li><span class="pt">' + p[0] + '</span><span>' + p[1] + '</span></li>'; }).join("") +
+    '</ul><p class="small muted" style="margin-bottom:0">Risalamanden laves ikke her og er ikke med i opgaverne.</p></div>';
+  document.getElementById("p-aften").innerHTML = h;
+
+  var st = document.getElementById("simTime");
+  if (simMin !== null) { st.value = pad(Math.floor(simMin / 60)) + ":" + pad(simMin % 60); document.getElementById("simBox").open = true; }
+  st.addEventListener("input", function(){
+    if (!st.value) return;
+    var p = st.value.split(":"); simMin = (+p[0]) * 60 + (+p[1]); updateNow();
+  });
+  document.getElementById("simReset").addEventListener("click", function(){ simMin = null; st.value = ""; updateNow(); });
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+function inText(diff){
+  if (diff < 60) return "om " + diff + " min";
+  var hrs = Math.floor(diff / 60), m = diff % 60;
+  return "om " + hrs + " " + plural(hrs, "time", "timer") + (m ? " og " + m + " min" : "");
+}
+function nnEntryHTML(e){
+  var t = e.t || e.label;
+  var body = e.text ? e.text : e.prog;
+  return '<div class="nn-time">' + t + (e.prog && e.text ? ' <span class="badge">' + e.prog + '</span>' : "") + ovnTags(e.ovne) +
+    (e.helper ? ' <span class="helper">Hjælper</span>' : "") + '</div><div class="nn-text">' + body + '</div>';
+}
+
+function updateNow(){
+  var ti = timeInfo();
+  var box = document.getElementById("nownext");
+  var cur = null, nxt = null;
+  if (ti.phase === "day") {
+    for (var i = 0; i < TIMED.length; i++) { if (TIMED[i].m <= ti.min) cur = TIMED[i]; else { nxt = TIMED[i]; break; } }
+    if (!cur) cur = EVE[0];
+  }
+  // markering i listen
+  var items = document.querySelectorAll("#p-aften .tl-item");
+  for (var k = 0; k < items.length; k++) {
+    var el = items[k], e = EVE[+el.getAttribute("data-idx")];
+    el.classList.remove("is-now", "is-next", "is-past");
+    var slot = el.querySelector(".slot"); slot.innerHTML = "";
+    if (ti.phase === "day") {
+      if (e === cur) { el.classList.add("is-now"); slot.innerHTML = '<span class="tag-now">Nu</span>'; }
+      else if (e === nxt) { el.classList.add("is-next"); slot.innerHTML = '<span class="tag-next">Næste</span>'; }
+      else if (cur && (e.m === undefined ? true : e.m < cur.m)) el.classList.add("is-past");
+    } else if (ti.phase === "after") el.classList.add("is-past");
+  }
+
+  var h = '<div class="nownext" role="status" aria-live="polite">';
+  var d = ti.d;
+  if (ti.phase === "day") {
+    h += '<div class="nn-clock"><span>Klokken er ' + fmtMin(ti.min) + '</span>' + (ti.sim ? '<span class="nn-sim">Simuleret</span>' : "") + '</div>';
+    var crit = ti.min >= CRIT_START && ti.min < CRIT_END;
+    if (crit) h += '<div class="critical-strip">⚠️ Kritisk periode til 18.00. Der skal være en hjælper.</div>';
+    h += '<div class="nn-block nn-now"><span class="nn-label">Nu</span>' + nnEntryHTML(cur);
+    if (cur.checkable) {
+      var done = !!state.checked[cur.id];
+      h += '<div class="nn-actions"><button type="button" class="btn' + (done ? " done" : "") + '" data-toggle="' + cur.id + '">' + (done ? "✓ Klaret. Fortryd" : "Kryds af") + '</button>' +
+           '<button type="button" class="btn ghost" data-goto="now">Vis i listen</button></div>';
+    } else {
+      h += '<div class="nn-actions"><button type="button" class="btn ghost" data-goto="now">Vis i listen</button></div>';
+    }
+    h += '</div>';
+    h += '<div class="nn-block nn-next"><span class="nn-label">Næste</span>';
+    if (nxt) h += nnEntryHTML(nxt) + '<div class="nn-in">' + inText(nxt.m - ti.min) + '</div>';
+    else h += '<div class="nn-text" style="margin-top:6px">Ikke mere på planen. Glædelig jul.</div>';
+    h += '</div>';
+    // glemte opgaver
+    var missed = TIMED.filter(function(e){ return e.checkable && e.m < cur.m && !state.checked[e.id]; });
+    if (missed.length) h += '<button type="button" class="late" data-goto="' + missed[0].idx + '">' + missed.length + ' ' + plural(missed.length, "tidligere opgave er", "tidligere opgaver er") + ' ikke krydset af. Vis ' + plural(missed.length, "den", "den første") + '.</button>';
+  } else if (ti.phase === "before") {
+    h += '<div class="nn-clock"><span>' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ', klokken ' + fmtMin(d.getHours() * 60 + d.getMinutes()) + '</span></div>';
+    h += '<div class="nn-block nn-now"><span class="nn-label">Nu</span><div class="nn-text" style="margin-top:6px">' +
+      (ti.days === 1 ? "Juleaften er i morgen." : "Juleaften er om " + ti.days + " dage.") + '</div>' +
+      '<div class="nn-actions"><button type="button" class="btn ghost" data-tabgo="forb">Se forberedelsen</button></div></div>';
+    h += '<div class="nn-block nn-next"><span class="nn-label">Næste</span><div class="small muted" style="margin-top:6px">Første opgave juleaften</div>' + nnEntryHTML(TIMED[0]) + '</div>';
+  } else {
+    h += '<div class="nn-block nn-now"><span class="nn-label">Nu</span><div class="nn-text" style="margin-top:6px">Juleaften er overstået. Glædelig jul.</div></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  updatePrepToday();
+}
+var MONTHS = ["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
+
+/* ---------- Gengivelse: Forberedelse ---------- */
+function recBtn(r){ return r ? '<button type="button" class="linkbtn" data-rec="' + r + '">Opskrift</button>' : ""; }
+function renderForb(){
+  var h = "";
+  PREP.forEach(function(g){
+    h += '<div class="group" data-from="' + g.from + '" data-to="' + g.to + '" data-group="' + g.key + '">' +
+      '<div class="group-head"><h2>' + g.title + '<span class="today" hidden>I dag</span></h2><span class="count" data-count="' + g.key + '"></span></div>';
+    if (g.sub) h += '<div class="sub" style="margin-top:0">' + g.sub + '</div>';
+    g.items.forEach(function(it){
+      var meta = [];
+      if (it.tid) meta.push('<span class="chip"><b>Tid:</b> ' + it.tid + '</span>');
+      if (it.hold) meta.push('<span class="chip"><b>Holdbarhed:</b> ' + it.hold + '</span>');
+      if (it.when) meta.push('<span class="chip"><b>Hvornår:</b> ' + it.when + '</span>');
+      var inner = (it.label ? '<div class="time">' + it.label + '</div>' : "") +
+        '<div class="' + (it.label ? "txt" : "title") + '">' + it.text + '</div>' +
+        (meta.length || it.rec ? '<div class="meta">' + meta.join("") + recBtn(it.rec) + '</div>' : "");
+      h += it.info ? staticRow("☕", inner) : rowHTML(it.id, inner);
+    });
+    if (g.note) h += '<div class="card small">' + g.note + '</div>';
+    h += '</div>';
+  });
+  document.getElementById("p-forb").innerHTML = h;
+}
+function updatePrepToday(){
+  var day = decDay();
+  var groups = document.querySelectorAll("#p-forb .group, #p-ind .group");
+  for (var i = 0; i < groups.length; i++) {
+    var g = groups[i], from = +g.getAttribute("data-from"), to = +g.getAttribute("data-to");
+    var on = day !== null && from && day >= from && day <= to;
+    g.classList.toggle("is-today", !!on);
+    var t = g.querySelector(".today"); if (t) t.hidden = !on;
+  }
+}
+
+/* ---------- Gengivelse: Indkøb ---------- */
+function renderInd(){
+  var n = state.persons, f = n / 10;
+  var h = '<div class="card persons"><label for="persons">Antal personer</label>' +
+    '<div class="stepper"><button type="button" id="pMinus" aria-label="Færre personer">−</button>' +
+    '<input id="persons" type="number" inputmode="numeric" min="1" max="40" value="' + n + '">' +
+    '<button type="button" id="pPlus" aria-label="Flere personer">+</button></div>' +
+    '<div class="small muted">Mængderne på kød, kartofler og canapé skaleres. Listen er lavet til 10 personer. Andre mængder ændres ikke.</div></div>';
+  h += '<div id="shopList"></div>';
+  document.getElementById("p-ind").innerHTML = h;
+  renderShopList();
+  var inp = document.getElementById("persons");
+  function setP(v){
+    v = Math.round(+v); if (!(v >= 1)) v = 1; if (v > 40) v = 40;
+    state.persons = v; inp.value = v; save(); renderShopList(); renderOps(true);
+  }
+  document.getElementById("pMinus").addEventListener("click", function(){ setP(state.persons - 1); });
+  document.getElementById("pPlus").addEventListener("click", function(){ setP(state.persons + 1); });
+  inp.addEventListener("change", function(){ setP(inp.value); });
+}
+function renderShopList(){
+  var n = state.persons, f = n / 10;
+  var h = "";
+  SHOP.forEach(function(g){
+    h += '<div class="group"' + (g.from ? ' data-from="' + g.from + '" data-to="' + g.to + '"' : "") + ' data-group="' + g.key + '">' +
+      '<div class="group-head"><h2>' + g.title + '<span class="today" hidden>I dag</span></h2><span class="count" data-count="' + g.key + '"></span></div>';
+    g.cats.forEach(function(c){
+      if (c.name) h += '<div class="sub">' + c.name + (g.key === "s3" && c.name === "Kød" ? "" : "") + '</div>';
+      c.items.forEach(function(it){
+        var inner;
+        if (it.fn) {
+          var txt = it.fn(f, n);
+          inner = '<div class="title">' + txt + '<span class="scaled">skaleres</span></div>' +
+            (n !== 10 ? '<div class="orig">Ved 10 personer: ' + it.base + '</div>' : "");
+        } else inner = '<div class="title">' + it.text + '</div>';
+        h += rowHTML(it.id, inner);
+      });
+    });
+    h += '</div>';
+  });
+  document.getElementById("shopList").innerHTML = h;
+  updateCounts(); updatePrepToday();
+}
+
+/* ---------- Gengivelse: Opskrifter ---------- */
+var openRecs = {};
+function rec(id, title, body){
+  return '<details class="rec" id="r-' + id + '"' + (openRecs[id] ? " open" : "") + '><summary>' + title + '</summary><div class="rec-body">' + body + '</div></details>';
+}
+function ul(a){ return "<ul>" + a.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
+function ol(a){ return "<ol>" + a.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ol>"; }
+function renderOps(keepOpen){
+  var p = document.getElementById("p-ops");
+  if (keepOpen) { var ds = p.querySelectorAll("details.rec"); for (var i = 0; i < ds.length; i++) openRecs[ds[i].id.slice(2)] = ds[i].open; }
+  var n = state.persons, ducks = Math.max(1, Math.ceil(n / 12));
+  var h = '<details class="menu"' + (openRecs.menu ? " open" : "") + ' id="r-menu"><summary>Menu</summary><div class="rec-body">' + ul([
+    "Æblegløgg uden alkohol, med mørk rom ved siden af. Hjemmelavet.",
+    "Brændte mandler. Hjemmelavet.",
+    "Canapéer på crostini af surdejsbrød: brie med tranebær og valnød, pære med blåskimmel og honning, og en børnevenlig med skinke, flødeost og agurk. Hjemmelavet.",
+    "And. Hjemmelavet.",
+    "Flæskesteg efter Umut Sakaryas opskrift. Hjemmelavet.",
+    "Hvide kartofler og brune kartofler. Hjemmelavet.",
+    "Rødkål. Hjemmelavet.",
+    "Grønkålssalat med syrlig vinaigrette, appelsin og ribs. Plan B i stedet for ribs er syltede rødløg og æbletern. Hjemmelavet.",
+    "Sovs. Hjemmelavet.",
+    "Surdejsbrød. Hjemmelavet.",
+    "Købes færdigt: asier, ribsgelé, tyttebærsyltetøj og æbleskiver."
+  ]) + '</div></details>';
+  h += '<h2>Opskrifter</h2>';
+
+  h += rec("rodkal", "Rødkål", ul([
+      "1 rødkålshoved (ca. 1,5 kg) i strimler", "50 g smør", "1 dl eddike", "1 til 1,5 dl sukker",
+      "2 dl solbærsaft", "1 kanelstang", "3 nelliker", "2 laurbærblade"]) +
+    "<p>Det skal simre under låg i 1,5 til 2 timer og smages til. Rødkålen bliver bedre af at stå.</p>");
+
+  h += rec("glogg", "Æblegløgg og gløggekstrakt",
+    '<p class="muted">Ca. 12 glas</p>' + ul([
+      "2,2 l uklaret, syrlig æblemost", "75 g muscovado", "3 dl stærk sort te (2 breve, der trækker i 5 min)",
+      "2 kanelstænger", "8 nelliker", "10 knuste kardemommekapsler", "2 stjerneanis", "10 sorte peberkorn",
+      "30 g frisk ingefær i skiver", "1 flækket vaniljestang", "Skal af 1 økologisk appelsin i strimler", "Saft af 1 citron",
+      "Rosiner og hakkede mandler til servering"]) +
+    "<h4>Sådan gør du</h4>" + ol([
+      "Smelt farinen i en stor gryde, til den bobler og dufter af karamel. Rist krydderierne og ingefæren med det sidste minut.",
+      "Hæld mosten forsigtigt i. Karamellen stivner først, men smelter igen. Kom vanilje og appelsinskal i.",
+      "Lad det simre uden låg i ca. 30 minutter, til der er ca. 1,8 l tilbage.",
+      "Rør teen i, sluk for varmen, og lad gløggen trække på køl natten over.",
+      "Si den, og varm den op uden at koge den. Smag til med citronsaft.",
+      "Rosiner og mandler i glassene, og mørk rom ved siden af, ca. 3 cl pr. glas til de voksne."]) +
+    '<div class="tip">Hvis den er for sød, skal der mere citron i. Hvis den smager fladt, så tilsæt et nip salt.</div>' +
+    "<h4>Ekstraktversion</h4><p>Lav opskriften med kun 5 dl most, og kog det ned til en sirup sammen med te og krydderier. Si den og hæld den på flaske. Den holder 1 til 2 uger på køl. Juleaften blandes den med 1,7 l most, varmes op og smages til med citron.</p>");
+
+  h += rec("mandler", "Brændte mandler",
+    ul(["200 g mandler med skal", "200 g sukker", "1 dl vand", "Evt. 1 tsk kanel"]) +
+    '<div class="tip">Der skal laves 2 portioner.</div>' +
+    "<h4>Sådan gør du</h4>" + ol([
+      "Kom det hele i en tykbundet pande og bring det i kog ved middel til høj varme.",
+      "Rør hele tiden. Efter 5 til 7 minutter er vandet kogt væk, og sukkeret krystalliserer og bliver hvidt og sandet. Fortsæt.",
+      "Skru ned til middel varme og bliv ved med at røre. Sukkeret smelter til karamel om mandlerne i 3 til 5 minutter.",
+      "Stop, når mandlerne er blanke med et ujævnt lag. Venter du for længe, bliver karamellen bitter.",
+      "Hæld dem ud på bagepapir og skil dem ad med to gafler. Lad dem køle af."]));
+
+  h += rec("flaesk", "Umuts flæskesteg",
+    ul(["Flæskesteg med svær", "Salt", "En lille håndfuld sorte peberkorn", "5 nelliker", "5 til 8 laurbærblade"]) +
+    '<div class="tip">Tiderne er faste uanset vægt. En høj steg på 8 til 12 cm skal have 30 minutter mere.</div>' +
+    "<h4>Sådan gør du</h4>" + ol([
+      "Ovnen på 200 °C varmluft. Læg stegen med sværen nedad i et ildfast fad, og hæld kogende vand i, så kun sværen er dækket. 20 minutter i ovnen.",
+      "Tag fadet ud, vend stegen, og skær sværen fri ned til kødet uden at skære i kødet.",
+      "Salt rigeligt ovenpå og mellem sværene. Hvis stegen hælder, så læg folie under den lave side.",
+      "Kom laurbær, peberkorn og nelliker i vandet.",
+      "1,5 time ved 200 °C varmluft.",
+      "Hvis sværen ikke har poppet, så ovnen på højeste varme, til den gør det. Hold øje med den.",
+      "Hvil 15 til 20 minutter uden at dække den til. Brug væden i fadet til sovsen."]) +
+    '<p class="small">Kilde: <a href="https://umutsakarya.dk/opskrift/umuts-perfekte-flaeskesteg-med-sproede-svaer/" target="_blank" rel="noopener">Umut Sakaryas opskrift på umutsakarya.dk</a></p>');
+
+  h += rec("and", "And",
+    "<p>1 and på 3 til 3,5 kg.</p>" +
+    (ducks > 1 ? '<div class="tip">Ved ' + n + ' personer skal der bruges ' + ducks + ' ænder.</div>' : "") +
+    "<h4>Dagen før</h4><p>Gnid med salt indvendig og udvendig, fyld med æble, svesker og timian, og stil den utildækket på køl.</p>" +
+    "<h4>Juleaften</h4><p>130 °C varmluft på rist over en bradepande med lidt vand i ca. 5 timer, til låret er på ca. 80 °C. Hold den ved 75 °C, hvis den er færdig for tidligt. Til sidst 15 minutter ved 225 °C, så skindet bliver sprødt. Hvil 10 minutter.</p>");
+
+  h += rec("fond", "Fond og sovs",
+    "<p>Brun andehals, indmad og vingespidser med 2 løg og 2 gulerødder, kog det med 1 liter vand i 3 timer, og si det. Sovsebunden laves af fonden dagen før.</p>" +
+    "<h4>Juleaften</h4><p>Skyen fra begge stege hældes i fedtkanden, fedtet skilles fra, og skyen kommer i sovsen. Jævn med maizena og smag til med salt, peber, ribsgelé og 2 dl fløde.</p>");
+
+  h += rec("brune", "Brune kartofler",
+    "<h4>Dagen før</h4><p>Kog de små kartofler 12 minutter dagen før, lad dem køle af, og pil dem.</p>" +
+    "<h4>Juleaften</h4><p>Smelt ca. 150 g sukker til lys karamel, kom 50 g smør i, og vend de kolde kartofler i karamellen i 15 til 20 minutter.</p>");
+
+  h += rec("gronkal", "Grønkålssalat",
+    ul(["400 til 500 g grønkål", "3 appelsiner i stykker", "150 g ribs (tøet op i en sigte en time før)",
+        "Vinaigrette af olivenolie, æblecidereddike, Dijonsennep, honning og salt, lavet i forvejen"]) +
+    "<p>Vend det hele sammen lige før servering.</p>" +
+    '<div class="tip"><b>Plan B:</b> syltede rødløg og æbletern i stedet for ribs.</div>');
+
+  h += rec("canape", "Canapéer",
+    "<h4>Crostini</h4><p>Skær surdejsbrød i skiver på 1 cm, pensl med olivenolie, drys med salt, og bag 8 til 10 minutter ved 200 °C. Børnenes skiver skal være lidt tykkere og have ca. 6 minutter.</p>" +
+    '<div class="tip">Regn med 3 til 4 stykker pr. person. Ved ' + n + ' ' + plural(n, "person", "personer") + ' er det ' + (3 * n) + ' til ' + (4 * n) + ' stykker.</div>' +
+    "<h4>Brie, tranebær og valnød</h4><p>Brie på brødet, lun 3 til 4 minutter ved 200 °C. Tranebær og valnødder kommer på bagefter.</p>" +
+    "<h4>Pære, blåskimmel og honning</h4><p>Tynde pæreskiver, smuldret blåskimmel, en stribe honning og sort peber. Skær pæren lige inden, eller vend den i citronsaft.</p>" +
+    "<h4>Skinke, flødeost og agurk</h4><p>Flødeost på brødet, en foldet skive skinke og en tynd skive agurk.</p>");
+
+  p.innerHTML = h;
+}
+
+/* ---------- Tællere ---------- */
+function countIn(sel){
+  var boxes = document.querySelectorAll(sel + " input[type=checkbox]");
+  var c = 0; for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) c++;
+  return c + " af " + boxes.length;
+}
+function updateCounts(){
+  var a = document.getElementById("cnt-aften"); if (a) a.textContent = countIn("#p-aften") + " klaret";
+  var cs = document.querySelectorAll("[data-count]");
+  for (var i = 0; i < cs.length; i++) {
+    var key = cs[i].getAttribute("data-count");
+    cs[i].textContent = countIn('[data-group="' + key + '"]');
+  }
+}
+
+/* ---------- Faner ---------- */
+var TABS = ["aften", "forb", "ind", "ops"];
+function showTab(name, noSave){
+  if (TABS.indexOf(name) < 0) name = "aften";
+  TABS.forEach(function(t){
+    document.getElementById("p-" + t).hidden = t !== name;
+    document.getElementById("t-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+  });
+  if (!noSave) { state.tab = name; save(); }
+  window.scrollTo(0, 0);
+}
+document.querySelector("nav.tabs").addEventListener("click", function(ev){
+  var b = ev.target.closest("button[data-tab]"); if (b) showTab(b.getAttribute("data-tab"));
+});
+
+/* ---------- Hændelser ---------- */
+function setChecked(id, val){
+  if (val) state.checked[id] = true; else delete state.checked[id];
+  save();
+  var inputs = document.querySelectorAll('input[data-id="' + id + '"]');
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].checked = val;
+    inputs[i].closest(".row").classList.toggle("is-checked", val);
+  }
+  updateCounts(); updateNow();
+}
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if (t.matches && t.matches("input[type=checkbox][data-id]")) setChecked(t.getAttribute("data-id"), t.checked);
+});
+function scrollToEl(el){ if (!el) return; var y = el.getBoundingClientRect().top + window.pageYOffset - 80; window.scrollTo({ top: y, behavior: "smooth" }); }
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-toggle")) { var id = b.getAttribute("data-toggle"); setChecked(id, !state.checked[id]); }
+  else if (b.hasAttribute("data-goto")) {
+    var g = b.getAttribute("data-goto");
+    scrollToEl(g === "now" ? document.querySelector("#p-aften .tl-item.is-now") : document.querySelector('#p-aften .tl-item[data-idx="' + g + '"]'));
+  }
+  else if (b.hasAttribute("data-tabgo")) showTab(b.getAttribute("data-tabgo"));
+  else if (b.hasAttribute("data-rec")) {
+    ev.preventDefault();
+    showTab("ops");
+    var d = document.getElementById("r-" + b.getAttribute("data-rec"));
+    if (d) { d.open = true; setTimeout(function(){ scrollToEl(d); }, 30); }
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  if (!confirm("Vil du nulstille alle afkrydsninger? Det kan ikke fortrydes.")) return;
+  state.checked = {}; save();
+  var inputs = document.querySelectorAll("input[data-id]");
+  for (var i = 0; i < inputs.length; i++) { inputs[i].checked = false; inputs[i].closest(".row").classList.remove("is-checked"); }
+  updateCounts(); updateNow();
+});
+
+/* ---------- Hold skærmen tændt ---------- */
+var wakeLock = null, wantWake = false;
+var wakeBtn = document.getElementById("wakeBtn");
+if ("wakeLock" in navigator) {
+  wakeBtn.hidden = false;
+  wakeBtn.title = "Hold skærmen tændt";
+  wakeBtn.addEventListener("click", function(){
+    wantWake = !wantWake;
+    if (wantWake) requestWake(); else if (wakeLock) { wakeLock.release().catch(function(){}); wakeLock = null; }
+    wakeBtn.setAttribute("aria-pressed", wantWake ? "true" : "false");
+  });
+}
+function requestWake(){
+  try {
+    navigator.wakeLock.request("screen").then(function(l){ wakeLock = l; }).catch(function(){
+      wantWake = false; wakeBtn.setAttribute("aria-pressed", "false");
+    });
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") { updateNow(); if (wantWake) requestWake(); }
+});
+
+/* ---------- Start ---------- */
+renderAften(); renderForb(); renderInd(); renderOps(false);
+updateCounts(); updateNow();
+var ti0 = timeInfo();
+if (ti0.phase === "day") showTab("aften", true);
+else if (state.tab) showTab(state.tab, true);
+else showTab(ti0.phase === "before" && decDay() !== null ? "forb" : "aften", true);
+setInterval(updateNow, 20000);
+})();
+</script>
+</body>
+</html>
