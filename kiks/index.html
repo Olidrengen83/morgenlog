@@ -125,7 +125,7 @@
     display: flex; justify-content: center; background: var(--card); border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
   }
-  nav.tabs button { flex: 1; max-width: 160px; border: 0; background: none; padding: 10px 4px 12px; font-size: 13px; color: var(--muted); }
+  nav.tabs button { flex: 1; max-width: 160px; border: 0; background: none; padding: 10px 2px 12px; font-size: 12px; white-space: nowrap; color: var(--muted); }
   nav.tabs button .i { display: block; font-size: 22px; }
   nav.tabs button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
 
@@ -169,6 +169,31 @@
   }
   .toast button { background: none; border: 0; color: var(--accent); font-weight: 700; padding: 0; }
 
+  /* Ro */
+  .exlist { display: grid; gap: 10px; }
+  .ex {
+    display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+    border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 14px; min-height: 68px;
+  }
+  .ex:active { transform: scale(.99); }
+  .ex .e { font-size: 28px; width: 36px; text-align: center; }
+  .ex .n { display: block; font-weight: 600; }
+  .ex .c { display: block; font-size: 13px; color: var(--muted); }
+  .ro { overflow-y: auto; max-height: 92vh; }
+  .stage { display: grid; place-items: center; margin: 4px 0 8px; }
+  .stage svg { width: min(62vw, 260px, 34vh); height: auto; display: block; overflow: visible; }
+  .stage text { font: 800 26px system-ui, -apple-system, sans-serif; fill: var(--accent-ink); }
+  .phase { font-size: 26px; font-weight: 800; text-align: center; line-height: 1.2; }
+  .cue { text-align: center; min-height: 1.45em; }
+  .cue.belly { color: var(--accent); font-weight: 600; }
+  #roBody { padding: 18px 0 6px; }
+  #roBody .cue { min-height: 4.4em; margin: 6px 0 12px; font-size: 17px; }
+  input[type=range] { width: 100%; min-height: 44px; accent-color: var(--accent); margin: 0; }
+  .toggle[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; font-weight: 600; }
+  .guide { margin: 0; padding-left: 20px; }
+  .guide li { margin-bottom: 10px; }
+  .linkbtn { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 10px 0 0; text-decoration: underline; text-underline-offset: 3px; }
+
   /* iPad og andre brede skærme: brug bredden i stedet for én høj søjle */
   @media (min-width: 720px) {
     main { max-width: 1120px; padding: 24px 28px; padding-top: calc(24px + env(safe-area-inset-top)); }
@@ -199,6 +224,8 @@
     #v-historik .c-stats { grid-column: 1 / -1; }
 
     #v-indst { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    #v-ro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .stage svg { width: min(300px, 30vh); }
 
     nav.tabs button { max-width: 200px; font-size: 14px; }
 
@@ -242,6 +269,7 @@
       </div>
       <div class="jar" id="jar" aria-hidden="true"></div>
       <div class="status" id="status"></div>
+      <button class="linkbtn" id="introBtn">Sådan bruger du kiksene</button>
     </div>
 
     <div class="card c-acts">
@@ -252,6 +280,20 @@
     <div class="card c-log">
       <h2>Dagens regnskab</h2>
       <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <!-- RO -->
+  <section id="v-ro" hidden>
+    <h1 class="head" style="margin-bottom:8px">Ro på systemet</h1>
+    <p class="muted small intro" style="margin:0 0 14px">Små pauser, der hjælper nervesystemet med at skifte fra gas til bremse. Vælg det, der passer til dig lige nu.</p>
+    <div class="card">
+      <h2>Åndedræt</h2>
+      <div class="exlist" id="exBreath"></div>
+    </div>
+    <div class="card">
+      <h2>Krop</h2>
+      <div class="exlist" id="exBody"></div>
     </div>
   </section>
 
@@ -321,6 +363,7 @@
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-v="dag" aria-selected="true"><span class="i">🍪</span>I dag</button>
+  <button role="tab" data-v="ro"><span class="i">🌿</span>Ro</button>
   <button role="tab" data-v="punkter"><span class="i">📋</span>Punkter</button>
   <button role="tab" data-v="historik"><span class="i">📈</span>Historik</button>
   <button role="tab" data-v="indst"><span class="i">⚙️</span>Indstillinger</button>
@@ -379,6 +422,70 @@
   </form>
 </dialog>
 
+<!-- Ark: ro-øvelse -->
+<dialog id="roSheet">
+  <div class="sheet ro">
+    <div class="row spread">
+      <h2 style="margin:0" id="roName"></h2>
+      <button class="x" id="roClose" aria-label="Luk">✕</button>
+    </div>
+    <p class="muted small" style="margin:4px 0 10px" id="roDesc"></p>
+
+    <div id="roBreath">
+      <div class="stage">
+        <svg id="roSvg" viewBox="0 0 200 200" aria-hidden="true">
+          <rect id="roTrack" x="18" y="18" width="164" height="164" rx="6" fill="none" stroke="var(--line)" stroke-width="5"/>
+          <line id="roSide" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="62" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="2 6"/>
+          <circle id="roBall" cx="100" cy="100" r="25" fill="var(--accent)"/>
+          <text id="roNum" x="100" y="100" text-anchor="middle" dominant-baseline="central"></text>
+          <circle id="roDot" r="8" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <div class="phase" id="roPhase"></div>
+      <div class="cue muted" id="roSub"></div>
+      <div class="cue belly" id="roBellyCue"></div>
+    </div>
+
+    <div id="roBody" hidden>
+      <div class="muted small" style="text-align:center" id="rbSection"></div>
+      <div class="phase" id="rbPart"></div>
+      <div class="cue" id="rbHow"></div>
+      <div class="bar"><i id="rbBar" style="width:0"></i></div>
+    </div>
+
+    <label class="f" for="roTempo" id="roTempoLabel"></label>
+    <input type="range" id="roTempo">
+    <div id="roBellyBox">
+      <button class="btn toggle" id="roBelly" aria-pressed="false" style="width:100%">🤚 Hånd på maven</button>
+      <p class="muted small" id="roBellyTip" style="margin:8px 0 0" hidden>Læg en hånd midt på maven, mellem navlen og solar plexus. Mærk maven bevæge sig ud mod hånden, når du trækker vejret ind, og ind igen, når du puster ud.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="roPrev">‹ Forrige</button>
+      <button class="btn primary" id="roGo">Start</button>
+      <button class="btn" id="roNext">Næste ›</button>
+    </div>
+    <div class="muted small" style="text-align:center;margin-top:10px;min-height:1.45em" id="roStat"></div>
+  </div>
+</dialog>
+
+<!-- Ark: vejledning -->
+<dialog id="introSheet">
+  <form method="dialog" class="sheet">
+    <h2>Sådan bruger du kiksene</h2>
+    <ul class="guide">
+      <li>Kiksene er din energi. Du har et fast antal hver dag.</li>
+      <li>Det, du laver, koster kiks. Noget giver kiks igen — hvile, en pause eller en øvelse under <b>Ro</b>.</li>
+      <li>Det gælder <b>ikke</b> om at have flest mulig kiks tilbage, når du går i seng. Det gælder om at fordele dem over dagen, så du kan det, du gerne vil.</li>
+      <li>Undgå at gå i minus. Går du i minus, låner du af i morgen — og så vågner du højst sandsynligt op med færre kiks.</li>
+      <li>Hold øje med balancen: Hvor meget energi bruger jeg, og hvor meget får jeg?</li>
+    </ul>
+    <div class="actions">
+      <button class="btn primary" value="ok">Forstået</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastUndo">Fortryd</button></div>
 
 <script>
@@ -416,6 +523,8 @@
       version: 1,
       budget: 10,
       half: false,
+      introSeen: false,
+      ro: { belly: false, tempo: {} }, // tempo: sekunder pr. øvelse-id
       activities: DEFAULT_ACTS.map((a) => ({ id: uid(), ...a })),
       days: {}, // "YYYY-MM-DD": { budget, entries: [{id, actId, name, emoji, kind, cost, note, t}] }
     };
@@ -455,7 +564,7 @@
   function setView(v) {
     view = v;
     for (const b of document.querySelectorAll("nav.tabs button")) b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false");
-    for (const s of ["dag", "punkter", "historik", "indst"]) $("v-" + s).hidden = s !== v;
+    for (const s of ["dag", "ro", "punkter", "historik", "indst"]) $("v-" + s).hidden = s !== v;
     render();
     window.scrollTo(0, 0);
   }
@@ -594,7 +703,7 @@
     if (view === "dag") renderDay();
     else if (view === "punkter") renderActs();
     else if (view === "historik") renderHist();
-    else renderSettings();
+    else if (view === "indst") renderSettings();
   }
 
   // ---------- Registrér brug ----------
@@ -744,6 +853,191 @@
     if (!confirm("Slet alle punkter og al historik? Det kan ikke fortrydes.")) return;
     S = blank(); save(); cur = today(); render();
   };
+
+  // ---------- Ro ----------
+  const LO = 0.4; // kuglens størrelse ved tomme lunger (1 = fulde)
+  const arm = (v) => [
+    ["Fingrene", `${v.V} hver finger, én ad gangen.`],
+    ["Hånden", `${v.V} håndfladen og håndryggen.`],
+    ["Underarmen", `${v.V} dig op ad underarmen.`],
+    ["Overarmen", `Fortsæt op ad overarmen.`],
+    ["Skulderen", `${v.V} skulderen.`],
+  ];
+  const ben = (v) => [
+    ["Låret", `Læg hænderne på begge sider af låret, og ${v.v}.`],
+    ["Ned ad låret", `${v.V} dig ned ad låret mod knæet.`],
+    ["Knæet", `${v.V} rundt om knæet.`],
+    ["Underbenet", `${v.V} dig ned ad underbenet.`],
+    ["Foden", v.fod],
+  ];
+  const kropstrin = (v) => [
+    ...arm(v).map((t) => ["Den ene arm", ...t]), ...arm(v).map((t) => ["Den anden arm", ...t]),
+    ...ben(v).map((t) => ["Det ene ben", ...t]), ...ben(v).map((t) => ["Det andet ben", ...t]),
+  ];
+  const KROPSTEMPO = { min: 5, max: 20, step: 1, def: 10, label: "Sekunder pr. sted" };
+  const EX = [
+    { id: "firkant", type: "breath", emoji: "🔲", name: "Firkantånding", short: "Ind · hold · ud · hold — lige længe",
+      desc: "Følg prikken rundt om firkanten. Hver side varer lige længe.", square: true,
+      tempo: { min: 2, max: 8, step: 0.5, def: 4, label: "Sekunder pr. side" },
+      phases: (t) => [
+        { k: "in", label: "Træk ind", s: t, a: LO, b: 1 }, { k: "hold", label: "Hold", s: t, a: 1, b: 1 },
+        { k: "out", label: "Pust ud", s: t, a: 1, b: LO }, { k: "hold", label: "Hold", s: t, a: LO, b: LO },
+      ] },
+    { id: "suk", type: "breath", emoji: "😮‍💨", name: "Fysiologisk suk", short: "To indåndinger, én lang udånding",
+      desc: "Træk ind gennem næsen, tag en ekstra lille indånding oveni, og pust langsomt ud gennem munden. Et til tre suk er ofte nok.",
+      tempo: { min: 4, max: 10, step: 0.5, def: 6, label: "Sekunder på udåndingen" },
+      phases: (t) => [
+        { k: "in", label: "Træk ind", sub: "gennem næsen", s: t / 3, a: LO, b: 0.85 },
+        { k: "in", label: "Lidt mere", sub: "en ekstra lille indånding", s: t / 6, a: 0.85, b: 1 },
+        { k: "out", label: "Pust ud", sub: "langsomt gennem munden", s: t, a: 1, b: LO },
+        { k: "hold", label: "Pause", s: 1.5, a: LO, b: LO },
+      ] },
+    { id: "lang", type: "breath", emoji: "🌬️", name: "Lang udånding", short: "Pust længere ud, end du trækker ind",
+      desc: "Udåndingen er halvanden gang så lang som indåndingen. Det er den lange udånding, der giver ro.",
+      tempo: { min: 3, max: 6, step: 0.5, def: 4, label: "Sekunder på indåndingen" },
+      phases: (t) => [{ k: "in", label: "Træk ind", s: t, a: LO, b: 1 }, { k: "out", label: "Pust ud", s: t * 1.5, a: 1, b: LO }] },
+    { id: "rolig", type: "breath", emoji: "🌊", name: "Rolig rytme", short: "Jævnt ind og ud, uden pauser",
+      desc: "Lige lang ind- og udånding i et roligt, jævnt tempo. Lad kuglen bestemme farten.",
+      tempo: { min: 3, max: 7, step: 0.5, def: 5, label: "Sekunder ind og ud" },
+      phases: (t) => [{ k: "in", label: "Træk ind", s: t, a: LO, b: 1 }, { k: "out", label: "Pust ud", s: t, a: 1, b: LO }] },
+    { id: "klem", type: "body", emoji: "🤲", name: "Klem kroppen igennem", short: "Faste klem fra fingre til tæer",
+      desc: "Giv faste, rolige klem. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
+      tempo: KROPSTEMPO,
+      steps: kropstrin({ V: "Klem", v: "klem", fod: "Mas foden ned mod gulvet, helt ud i tæerne." }) },
+    { id: "klap", type: "body", emoji: "👏", name: "Klap kroppen igennem", short: "Lette klap fra fingre til tæer",
+      desc: "Klap med flad hånd i et roligt tempo. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
+      tempo: KROPSTEMPO,
+      steps: kropstrin({ V: "Klap", v: "klap", fod: "Klap ned over foden, og mas den så ned mod gulvet, helt ud i tæerne." }) },
+  ];
+  const BELLY = { in: "Maven ud mod hånden", out: "Maven ind igen", hold: "Hånden hviler på maven" };
+  // Firkantens hjørner i den rækkefølge prikken besøger dem: op, hen, ned, tilbage
+  const CORNERS = [[18, 182], [18, 18], [182, 18], [182, 182], [18, 182]];
+
+  const exBtn = (e) => `<button class="ex" data-ex="${e.id}"><span class="e">${e.emoji}</span><span class="grow"><span class="n">${e.name}</span><span class="c">${e.short}</span></span><span class="muted">›</span></button>`;
+  $("exBreath").innerHTML = EX.filter((e) => e.type === "breath").map(exBtn).join("");
+  $("exBody").innerHTML = EX.filter((e) => e.type === "body").map(exBtn).join("");
+
+  let ro = null; // { ex, running, done, i, p, rounds, elapsed, last, raf }
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request("screen");
+      else if (!on && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
+    } catch { wakeLock = null; }
+  }
+  const roTempo = () => S.ro.tempo[ro.ex.id] ?? ro.ex.tempo.def;
+  const clock = (sec) => Math.floor(sec / 60) + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
+
+  function openRo(ex) {
+    ro = { ex, running: false, done: false, i: 0, p: 0, rounds: 0, elapsed: 0, last: 0, raf: 0 };
+    const body = ex.type === "body";
+    $("roName").textContent = ex.name;
+    $("roDesc").textContent = ex.desc;
+    $("roBreath").hidden = body; $("roBody").hidden = !body;
+    $("roBellyBox").hidden = body; $("roPrev").hidden = !body; $("roNext").hidden = !body;
+    for (const id of ["roTrack", "roSide", "roDot"]) $(id).style.display = ex.square ? "" : "none";
+    const t = $("roTempo");
+    t.min = ex.tempo.min; t.max = ex.tempo.max; t.step = ex.tempo.step; t.value = roTempo();
+    drawRo();
+    $("roSheet").showModal();
+  }
+
+  function drawRo() {
+    const { ex } = ro, tempo = roTempo();
+    $("roTempoLabel").textContent = `${ex.tempo.label}: ${fmt(tempo)}`;
+    $("roGo").textContent = ro.done ? "Forfra" : ro.running ? "Pause" : ro.elapsed ? "Fortsæt" : "Start";
+    $("roBelly").setAttribute("aria-pressed", S.ro.belly ? "true" : "false");
+    $("roBellyTip").hidden = !S.ro.belly;
+
+    if (ex.type === "body") {
+      const n = ex.steps.length;
+      if (ro.done) {
+        $("rbSection").textContent = "Færdig";
+        $("rbPart").textContent = "Mærk efter";
+        $("rbHow").textContent = "Bliv siddende et øjeblik, og mærk, hvordan kroppen har det nu.";
+        $("rbBar").style.width = "100%";
+        $("roStat").textContent = "";
+      } else {
+        const [sec, part, how] = ex.steps[ro.i];
+        $("rbSection").textContent = sec;
+        $("rbPart").textContent = part;
+        $("rbHow").textContent = how;
+        $("rbBar").style.width = ro.p * 100 + "%";
+        $("roStat").textContent = `Sted ${ro.i + 1} af ${n}`;
+      }
+      $("roPrev").disabled = ro.i === 0 && !ro.done;
+      $("roNext").disabled = ro.done;
+      return;
+    }
+
+    const phases = ex.phases(tempo), ph = phases[ro.i];
+    const started = ro.running || ro.elapsed > 0;
+    const ease = (1 - Math.cos(Math.PI * ro.p)) / 2;
+    $("roBall").setAttribute("r", 62 * (ph.a + (ph.b - ph.a) * ease));
+    $("roNum").textContent = started ? Math.max(1, Math.ceil(ph.s * (1 - ro.p))) : "";
+    $("roPhase").textContent = started ? ph.label : "Klar?";
+    $("roSub").textContent = started ? ph.sub || "" : "";
+    $("roBellyCue").textContent = started && S.ro.belly ? BELLY[ph.k] : "";
+    if (ex.square) {
+      const [x1, y1] = CORNERS[ro.i], [x2, y2] = CORNERS[ro.i + 1];
+      const x = x1 + (x2 - x1) * ro.p, y = y1 + (y2 - y1) * ro.p;
+      $("roDot").setAttribute("cx", x); $("roDot").setAttribute("cy", y);
+      const side = $("roSide");
+      side.setAttribute("x1", x1); side.setAttribute("y1", y1); side.setAttribute("x2", x); side.setAttribute("y2", y);
+    }
+    $("roStat").textContent = started ? `${ro.rounds} ${ro.rounds === 1 ? "runde" : "runder"} · ${clock(ro.elapsed)}` : "";
+  }
+
+  function tickRo(now) {
+    if (!ro || !ro.running) return;
+    const dt = Math.min((now - ro.last) / 1000, 0.25); ro.last = now;
+    ro.elapsed += dt;
+    const { ex } = ro, tempo = roTempo();
+    if (ex.type === "body") {
+      ro.p += dt / tempo;
+      if (ro.p >= 1) stepRo(1);
+    } else {
+      const phases = ex.phases(tempo);
+      ro.p += dt / phases[ro.i].s;
+      if (ro.p >= 1) { ro.p = 0; ro.i++; if (ro.i >= phases.length) { ro.i = 0; ro.rounds++; } }
+    }
+    drawRo();
+    if (ro.running) ro.raf = requestAnimationFrame(tickRo);
+  }
+  function runRo(on) {
+    ro.running = on;
+    cancelAnimationFrame(ro.raf);
+    if (on) { ro.last = performance.now(); ro.raf = requestAnimationFrame(tickRo); }
+    keepAwake(on);
+    drawRo();
+  }
+  function stepRo(d) {
+    if (ro.done && d < 0) { ro.done = false; ro.i = ro.ex.steps.length - 1; ro.p = 0; return; }
+    ro.i += d; ro.p = 0;
+    if (ro.i < 0) ro.i = 0;
+    if (ro.i >= ro.ex.steps.length) { ro.i = 0; ro.done = true; runRo(false); }
+  }
+
+  $("v-ro").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ex]"); if (!b) return;
+    openRo(EX.find((x) => x.id === b.dataset.ex));
+  });
+  $("roGo").onclick = () => {
+    if (ro.done) { ro.done = false; ro.i = 0; ro.p = 0; ro.elapsed = 0; runRo(true); }
+    else runRo(!ro.running);
+  };
+  $("roPrev").onclick = () => { stepRo(-1); drawRo(); };
+  $("roNext").onclick = () => { stepRo(1); drawRo(); };
+  $("roTempo").oninput = (e) => { S.ro.tempo[ro.ex.id] = +e.target.value; save(); drawRo(); };
+  $("roBelly").onclick = () => { S.ro.belly = !S.ro.belly; save(); drawRo(); };
+  $("roClose").onclick = () => $("roSheet").close();
+  $("roSheet").addEventListener("close", () => { if (ro) { runRo(false); ro = null; } });
+  // Skærmlåsen slippes, når appen ryger i baggrunden; sæt øvelsen på pause, så den ikke løber videre
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" && ro && ro.running) runRo(false); });
+
+  // ---------- Vejledning ----------
+  $("introBtn").onclick = () => $("introSheet").showModal();
+  if (!S.introSeen) { S.introSeen = true; save(); $("introSheet").showModal(); }
 
   // ---------- Toast ----------
   let toastTimer;

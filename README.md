@@ -224,5 +224,12 @@ justerer prisen ved at trykke på kiksene eller med ±, og så trækkes kiksene 
 også *give* kiks igen (hvil, pause). Går dagen i minus, vises de lånte kiks i
 rødt. **Historik** viser de seneste 14 dage og hvilke punkter der koster mest.
 
+Fanen **Ro** har øvelser, der giver ro på nervesystemet. Åndedræt:
+firkantånding, fysiologisk suk, lang udånding og rolig rytme — med en kugle,
+der vokser og falder som lungerne, tempo på en skyder og »hånd på maven« som
+tilvalg. Krop: klem eller klap kroppen igennem, sted for sted, fra fingre til
+tæer. Første gang appen åbnes, vises en kort vejledning i at bruge kiksene; den
+kan hentes frem igen under kiksedåsen.
+
 Åbn `kiks/` i browseren og føj den til hjemmeskærmen. Data ligger kun i
 browserens lokale lager; tag en sikkerhedskopi under Indstillinger.
