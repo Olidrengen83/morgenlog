@@ -901,11 +901,11 @@
       tempo: { min: 3, max: 7, step: 0.5, def: 5, label: "Sekunder ind og ud" },
       phases: (t) => [{ k: "in", label: "Træk ind", s: t, a: LO, b: 1 }, { k: "out", label: "Pust ud", s: t, a: 1, b: LO }] },
     { id: "klem", type: "body", emoji: "🤲", name: "Klem kroppen igennem", short: "Faste klem fra fingre til tæer",
-      desc: "Giv faste, rolige klem. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
+      desc: "Kan laves stående eller siddende. Giv faste, rolige klem. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
       tempo: KROPSTEMPO,
       steps: kropstrin({ V: "Klem", v: "klem", fod: "Mas foden ned mod gulvet, helt ud i tæerne." }) },
     { id: "klap", type: "body", emoji: "👏", name: "Klap kroppen igennem", short: "Lette klap fra fingre til tæer",
-      desc: "Klap med flad hånd i et roligt tempo. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
+      desc: "Kan laves stående eller siddende. Klap med flad hånd i et roligt tempo. Først den ene arm, så den anden — derefter det ene ben og så det andet.",
       tempo: KROPSTEMPO,
       steps: kropstrin({ V: "Klap", v: "klap", fod: "Klap ned over foden, og mas den så ned mod gulvet, helt ud i tæerne." }) },
   ];
@@ -954,7 +954,7 @@
       if (ro.done) {
         $("rbSection").textContent = "Færdig";
         $("rbPart").textContent = "Mærk efter";
-        $("rbHow").textContent = "Bliv siddende et øjeblik, og mærk, hvordan kroppen har det nu.";
+        $("rbHow").textContent = "Bliv stående eller siddende et øjeblik, og mærk, hvordan kroppen har det nu.";
         $("rbBar").style.width = "100%";
         $("roStat").textContent = "";
       } else {
